@@ -31,3 +31,146 @@ void initializeOrders() {
         customerNames[i] = "";
         magwinyasOrdered[i] = 0;
         totalAmounts[i] = 0.0;
+    }
+}
+
+// Function to display all orders
+void displayOrders() {
+    cout << "\n--- All Magwinya Orders ---\n";
+    for (int i = 0; i < orderCount; i++) {
+        if (orderIDs[i] != "0") {
+            cout << "Order ID: " << orderIDs[i]
+                 << ", Customer: " << customerNames[i]
+                 << ", Number of Magwinyas: " << magwinyasOrdered[i]
+                 << ", Total: R" << totalAmounts[i] << endl;
+        }
+    }
+    cout << "---------------------------\n";
+}
+
+// Function to add a new order with input validation
+void addOrder() {
+    if (orderCount >= MAX_ORDERS) {
+        cout << "Cannot add more orders. Maximum of 50 orders reached.\n";
+        return;
+    }
+
+    string customer;
+    int numMagwinyas;
+    float total;
+
+    cin.ignore(); // Ignore leftover newline
+
+    // Validate customer name
+    do {
+        cout << "Enter Customer Name: ";
+        getline(cin, customer);
+        if (customer.empty()) {
+            cout << "Customer name cannot be empty. Try again.\n";
+        }
+    } while (customer.empty());
+
+    // Validate number of Magwinyas
+    do {
+        cout << "Enter Number of Magwinyas (positive integer): ";
+        cin >> numMagwinyas;
+        if (numMagwinyas <= 0) {
+            cout << "Invalid input. Number of Magwinyas must be greater than 0.\n";
+        }
+    } while (numMagwinyas <= 0);
+
+    // Validate total amount
+    do {
+        cout << "Enter Total Amount (positive value): ";
+        cin >> total;
+        if (total <= 0) {
+            cout << "Invalid input. Total amount must be greater than 0.\n";
+        }
+    } while (total <= 0);
+
+    // Auto-increment Order ID
+    int newID = stoi(orderIDs[orderCount - 1]) + 1;
+
+    // Store in arrays
+    orderIDs[orderCount] = to_string(newID);
+    customerNames[orderCount] = customer;
+    magwinyasOrdered[orderCount] = numMagwinyas;
+    totalAmounts[orderCount] = total;
+
+    orderCount++;
+    cout << "Order added successfully! Order ID: " << newID << "\n";
+}
+
+// Function to find an order by Order ID
+void findOrderByID() {
+    string searchID;
+    cin.ignore();
+    cout << "Enter Order ID to search: ";
+    getline(cin, searchID);
+
+    bool found = false;
+    for (int i = 0; i < orderCount; i++) {
+        if (orderIDs[i] == searchID) {
+            cout << "Order found!\n";
+            cout << "Order ID: " << orderIDs[i]
+                 << ", Customer: " << customerNames[i]
+                 << ", Number of Magwinyas: " << magwinyasOrdered[i]
+                 << ", Total: R" << totalAmounts[i] << endl;
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        cout << "Order ID " << searchID << " not found.\n";
+    }
+}
+
+// Function to calculate total revenue
+void calculateTotalRevenue() {
+    float totalRevenue = 0.0;
+    for (int i = 0; i < orderCount; i++) {
+        totalRevenue += totalAmounts[i];
+    }
+    cout << "Total revenue from all orders: R" << totalRevenue << endl;
+}
+
+int main() {
+    initializeOrders();
+
+    int choice;
+    do {
+        cout << "\n--- Magwinya Magic Orders Menu ---\n";
+        cout << "1. Add New Order\n";
+        cout << "2. Display All Orders\n";
+        cout << "3. Find Order by Order ID\n";
+        cout << "4. Calculate Total Revenue\n";
+        cout << "5. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch(choice) {
+            case 1:
+                addOrder();
+                break;
+            case 2:
+                displayOrders();
+                break;
+            case 3:
+                findOrderByID();
+                break;
+            case 4:
+                calculateTotalRevenue();
+                break;
+            case 5:
+                cout << "Exiting program.\n";
+                break;
+            default:
+                cout << "Invalid choice. Try again.\n";
+        }
+
+    } while(choice != 5);
+
+    return 0;
+}
+
